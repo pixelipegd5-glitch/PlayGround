@@ -13,7 +13,7 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
 
-const $=s=>document.querySelector(s), canvas=$('#world');const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+const $=s=>document.querySelector(s), canvas=$('#world');const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(pointer: coarse)').matches;const renderer=new THREE.WebGLRenderer({canvas,antialias:!isMobile,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!isMobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;if(isMobile)sun.castShadow=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#a9c5c6');scene.fog=new THREE.Fog('#a9c5c6',35,125);const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,220);scene.add(new THREE.HemisphereLight('#d9efff','#59634e',2.2));const sun=new THREE.DirectionalLight('#fff1cf',3.2);sun.position.set(-25,38,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
 const mat=(c,r=0.85,metal=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:metal});const M={grass:mat('#748c61',1),road:mat('#555c5a',1),side:mat('#c6bda8',1),wall:mat('#e4d3b9'),roof:mat('#a9654d'),white:mat('#ede9dc'),wood:mat('#856346'),dark:mat('#273337',.5),glass:new THREE.MeshPhysicalMaterial({color:'#8bc5c8',metalness:.34,roughness:.12,clearcoat:1,clearcoatRoughness:.05}),leaf:mat('#527c53'),trunk:mat('#72553d'),blue:mat('#4c8b91',.5),lime:mat('#d8ff64',.4)};
 function box(p,x,y,z,w,h,d,m,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o}function ball(p,x,y,z,r,m,sx=1,sy=1,sz=1){let o=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;p.add(o);return o}
@@ -127,7 +127,7 @@ function animate(now){
    let go=(gasHeld||keys.w||keys.arrowup?1:0)-(brakeHeld||keys.s||keys.arrowdown?1:0);
    let top=runHeld?20:13;
    vel+=go*dt*top*1.7;vel*=Math.pow(.985,dt*60);vel=THREE.MathUtils.clamp(vel,-top*.45,top);
-   if(Math.abs(side)>.08)yaw-=side*dt*1.25*(vel>=0?1:-1);
+   if(Math.abs(side)>.08)yaw+=side*dt*1.25*(vel>=0?1:-1);
    car.position.add(new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)).multiplyScalar(-vel*dt));
    car.rotation.y=yaw;player.position.copy(car.position);player.position.y=0;
    car.position.x=THREE.MathUtils.clamp(car.position.x,-42,42);
@@ -175,7 +175,7 @@ function animate(now){
  renderer.render(scene,camera);
 }
 requestAnimationFrame(animate);
-window.addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.15:1.7));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 cash();refresh();
 </script></body></html>
 
