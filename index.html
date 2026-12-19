@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>LIMPEZA EXTREMA</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#7dbbdb;font-family:Arial,sans-serif}.game{position:fixed;inset:0}.hud{position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}.topbar{position:absolute;left:20px;top:16px}.title{font-weight:900;font-size:24px;letter-spacing:1px}.stats{display:flex;gap:10px;margin-top:8px}.chip{background:rgba(8,20,30,.72);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:7px 12px;font-size:12px}.mission{position:absolute;right:20px;top:16px;width:260px;background:rgba(8,20,30,.78);border-radius:10px;padding:13px;border-left:4px solid #4ade80}.mission b{display:block;font-size:12px;color:#86efac}.mission span{display:block;margin-top:5px;font-size:13px}.crosshair{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid white;border-radius:50%;box-shadow:0 0 4px black}.controls{position:absolute;bottom:18px;left:18px;pointer-events:auto}.joystick{width:112px;height:112px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);position:relative}.stick{position:absolute;width:50px;height:50px;left:31px;top:31px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:0 3px 12px #000}.actions{position:absolute;right:20px;bottom:20px;display:flex;gap:10px;align-items:end;pointer-events:auto}.action{width:68px;height:68px;border:2px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(10,20,28,.55);color:white;font-weight:bold;display:flex;align-items:center;justify-content:center;touch-action:none}.action.small{width:54px;height:54px}.start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(7,42,34,.92),rgba(10,20,35,.88));z-index:5}.card{text-align:center;color:white}.card h1{font-size:clamp(42px,8vw,84px);margin:0;color:#dfffdc;text-shadow:0 5px 0 #2d6a43}.card p{opacity:.8}.play{pointer-events:auto;border:0;border-radius:40px;padding:16px 42px;font-size:20px;font-weight:900;background:#51c878;color:#092116;cursor:pointer}.loading{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);color:white;font-size:13px}.meter{position:absolute;left:50%;bottom:22px;width:220px;height:5px;background:rgba(0,0,0,.35);transform:translateX(-50%);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:#79df91;transform-origin:left}
+@media(max-width:700px){.title{font-size:16px}.mission{right:10px;top:10px;width:220px}.topbar{left:10px;top:10px}.stats{display:none}.joystick{width:96px;height:96px}.stick{left:23px;top:23px}.action{width:58px;height:58px}.action.small{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<div id="game" class="game"></div>
+<div class="hud">
+  <div class="topbar"><div class="title">🏠 LIMPEZA EXTREMA</div><div class="stats"><div class="chip" id="clock">06:30</div><div class="chip" id="weather">☀️ Céu limpo</div><div class="chip" id="area">Jardim Central</div></div></div>
+  <div class="mission"><b>MISSÃO ATIVA</b><span>Limpe a casa do bairro verde</span></div>
+  <div class="crosshair"></div>
+  <div class="controls"><div class="joystick" id="joystick"><div class="stick" id="stick"></div></div></div>
+  <div class="actions"><div class="action small" id="carBtn">🚗</div><div class="action" id="cleanBtn">🧹</div></div>
+</div>
+<div class="start" id="start"><div class="card"><h1>LIMPEZA<br>EXTREMA</h1><p>Explore • Limpe • Conduza</p><button class="play" id="play">JOGAR</button><div class="loading" id="loading">Preparando o mundo 3D...</div><div class="meter"><i id="meter"></i></div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const game=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x88bfe0);scene.fog=new THREE.Fog(0xa9c9cf,80,260);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1000);camera.position.set(0,12,18);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;game.appendChild(renderer.domElement);
+
+const hemi=new THREE.HemisphereLight(0xbfdcff,0x50633a,2.0);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d2,3.2);sun.position.set(-60,90,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-90;sun.shadow.camera.right=90;sun.shadow.camera.top=90;sun.shadow.camera.bottom=-90;scene.add(sun);
+
+function mat(c,rough=.8){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.02})}
+function mesh(g,m,x=0,y=0,z=0){let o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;return o}
+
+// terrain
+const ground=mesh(new THREE.PlaneGeometry(520,520,60,60),mat(0x6aa24e),0,-.02,0);ground.rotation.x=-Math.PI/2;
+const pos=ground.geometry.attributes.position;for(let i=0;i<pos.count;i++){let x=pos.getX(i),y=pos.getY(i);pos.setZ(i,(Math.sin(x*.035)*1.2+Math.cos(y*.04)*.8)*(Math.abs(x)>180||Math.abs(y)>180?1:0.15))}ground.geometry.computeVertexNormals();scene.add(ground);
+
+// roads and sidewalks
+function road(x,z,w,h,rotation=0){let r=mesh(new THREE.BoxGeometry(w,.06,h),mat(0x3a3e3d),x,.03,z);r.rotation.y=rotation;scene.add(r);let sw=.9;for(let s of [-1,1]){let side=mesh(new THREE.BoxGeometry(s?sw:w,.12,h),mat(0xbfc0b5),x+(Math.abs(w)>h?0:s*(w/2)):x,z);if(Math.abs(w)>h){side.position.x=x+s*w/2}else side.position.z=z+s*h/2;if(rotation)side.rotation.y=rotation;scene.add(side)} }
+road(0,0,18,360);road(0,0,360,18);road(70,0,18,360);road(-70,0,18,360);road(0,70,360,18);road(0,-70,360,18);
+// road lines
+for(let i=-170;i<170;i+=10){for(let x of [0,70,-70]){let l=mesh(new THREE.BoxGeometry(.12,.03,4),mat(0xe6d899),x,.08,i);scene.add(l)}for(let z of [0,70,-70]){let l=mesh(new THREE.BoxGeometry(4,.03,.12),mat(0xe6d899),i,.08,z);scene.add(l)}}
+
+// mountains
+for(let i=0;i<32;i++){let a=i/32*Math.PI*2,r=190+Math.random()*38,x=Math.cos(a)*r,z=Math.sin(a)*r,h=35+Math.random()*30;let m=mesh(new THREE.ConeGeometry(24+Math.random()*18,h,7),mat(i%3?0x61704e:0x6d6a61),x,h/2-2,z);scene.add(m)}
+
+function pine(x,z,s=1){let g=new THREE.Group();let trunk=mesh(new THREE.CylinderGeometry(.35*s,.55*s,4*s,7),mat(0x6b4930),0,2*s,0);g.add(trunk);for(let i=0;i<3;i++){let c=mesh(new THREE.ConeGeometry((3-i*.55)*s,5*s,8),mat(i%2?0x1f663d:0x2d7545),0,(4+i*2.2)*s,0);g.add(c)}g.position.set(x,0,z);scene.add(g)}
+for(let i=0;i<190;i++){let x=(Math.random()-.5)*430,z=(Math.random()-.5)*430;if(Math.abs(x)<24||Math.abs(z)<24||Math.abs(x-70)<16||Math.abs(x+70)<16||Math.abs(z-70)<16||Math.abs(z+70)<16)continue;pine(x,z,.7+Math.random()*.8)}
+
+function house(x,z,w=12,d=10,h=7,color=0xc9b995,roof=0xa84d32){let g=new THREE.Group();let body=mesh(new THREE.BoxGeometry(w,h,d),mat(color,.9),0,h/2,0);g.add(body);
+// tiled roof visible geometry
+let roofGroup=new THREE.Group();let ry=h+.15;for(let side of [-1,1]){let tile=mesh(new THREE.BoxGeometry(w+.8,.38,d/2+.7),mat(roof,.85),0,ry+d/4*0.72*0,side*d/4);tile.rotation.x=side*.58;roofGroup.add(tile)}let ridge=mesh(new THREE.CylinderGeometry(.28,.28,w+.9,6),mat(0x7f3928,.8),0,h+3.1,0);ridge.rotation.z=Math.PI/2;roofGroup.add(ridge);g.add(roofGroup);
+// door and windows
+let door=mesh(new THREE.BoxGeometry(2.2,3.4,.18),mat(0x5a3a24),-w*.22,1.7,d/2+.1);g.add(door);let knob=mesh(new THREE.SphereGeometry(.12,8,8),mat(0xd1b45a,.3),-w*.14,1.7,d/2+.22);g.add(knob);for(let wx of [-w*.32,w*.32]){let win=mesh(new THREE.BoxGeometry(2.3,1.7,.16),new THREE.MeshStandardMaterial({color:0x9bc8dc,roughness:.15,metalness:.25}),wx,h*.58,d/2+.12);g.add(win);let frame1=mesh(new THREE.BoxGeometry(.12,1.8,.2),mat(0xffffff),wx,h*.58,d/2+.22);g.add(frame1);let frame2=mesh(new THREE.BoxGeometry(2.4,.12,.2),mat(0xffffff),wx,h*.58,d/2+.22);g.add(frame2)}
+// simple interior accessible via open door
+let porch=mesh(new THREE.BoxGeometry(w*.45,.18,2.5),mat(0xaaa794),-w*.22,.12,d/2+1.1);g.add(porch);g.position.set(x,0,z);scene.add(g);return g}
+
+let houseSites=[[36,28],[36,-28],[-36,28],[-36,-28],[106,28],[106,-28],[-106,28],[-106,-28],[28,106],[28,-106],[-28,106],[-28,-106],[106,106],[-106,106],[106,-106],[-106,-106]];
+houseSites.forEach((p,i)=>house(p[0],p[1],i%3===0?14:12,i%3===1?12:10,7,[0xe0c49a,0x9eb4a3,0xd3a48d][i%3],[0x8f3b2e,0x704737,0x4b4b46][i%2]));
+
+function streetLamp(x,z){let g=new THREE.Group();let pole=mesh(new THREE.CylinderGeometry(.12,.18,6.5,8),mat(0x34383a,.5),0,3.25,0);g.add(pole);let arm=mesh(new THREE.BoxGeometry(1.8,.12,.12),mat(0x34383a,.5),.8,6.35,0);g.add(arm);let lamp=mesh(new THREE.SphereGeometry(.38,10,8),new THREE.MeshStandardMaterial({color:0xfff1b0,emissive:0xffd36b,emissiveIntensity:.15}),1.65,6.15,0);g.add(lamp);g.position.set(x,0,z);scene.add(g)}
+for(let x of [-20,20,-85,85]);for(let i=-120;i<=120;i+=30){streetLamp(i,23);streetLamp(i,-23);streetLamp(23,i);streetLamp(-23,i)}
+
+// human character
+function human(){let g=new THREE.Group();let skin=mat(0xc99372,.7),shirt=mat(0x1b9bb1,.65),pants=mat(0x26384d),hair=mat(0x3b241b);let torso=mesh(new THREE.CapsuleGeometry(.65,1.5,6,10),shirt,0,3.15,0);g.add(torso);let head=mesh(new THREE.SphereGeometry(.55,16,12),skin,0,4.75,0);g.add(head);g.add(mesh(new THREE.SphereGeometry(.57,12,8),hair,0,5.05,-.04));g.add(mesh(new THREE.SphereGeometry(.09,8,8),mat(0x25313a),-.2,4.82,.49));g.add(mesh(new THREE.SphereGeometry(.09,8,8),mat(0x25313a),.2,4.82,.49));g.add(mesh(new THREE.BoxGeometry(.28,.08,.04),mat(0x773d38),0,4.55,.52));g.add(mesh(new THREE.SphereGeometry(.09,8,8),skin,-.52,4.75,0));g.add(mesh(new THREE.SphereGeometry(.09,8,8),skin,.52,4.75,0));for(let s of [-1,1]){g.add(mesh(new THREE.CapsuleGeometry(.17,1.15,5,8),skin,s*.9,3.45,.05));g.add(mesh(new THREE.CapsuleGeometry(.22,1.45,5,8),pants,s*.35,1.35,0));g.add(mesh(new THREE.BoxGeometry(.5,.22,1),mat(0xe6e0d3),s*.35,.22,.18))}g.position.set(0,0,12);scene.add(g);return g}
+const player=human();
+
+// detailed travel car
+function car(){let g=new THREE.Group();let bodyMat=new THREE.MeshStandardMaterial({color:0xc83434,metalness:.35,roughness:.35});let body=mesh(new THREE.BoxGeometry(4.6,1.2,8.4),bodyMat,0,1.35,0);g.add(body);let cabin=mesh(new THREE.BoxGeometry(3.9,1.45,4),new THREE.MeshStandardMaterial({color:0x18384a,metalness:.45,roughness:.12}),0,2.45,-.3);g.add(cabin);let roof=mesh(new THREE.BoxGeometry(3.7,.18,3.4),bodyMat,0,3.25,-.3);g.add(roof);for(let s of [-1,1]){g.add(mesh(new THREE.BoxGeometry(.18,1.15,1.8),new THREE.MeshStandardMaterial({color:0x86b9cc,roughness:.12,metalness:.4}),s*1.93,2.35,-.3));for(let z of [-2.7,2.7])g.add(mesh(new THREE.CylinderGeometry(.85,.85,.7,18),mat(0x171717),s*2.28,1.15,z));g.add(mesh(new THREE.BoxGeometry(.45,.55,.1),mat(0x86aeba,.2),s*2.15,2.1,-2.4))}for(let z of [-3.55,3.55])g.add(mesh(new THREE.BoxGeometry(2.2,.7,.12),mat(z>0?0xffe7ad:0x9d1d1d,.3),0,1.7,z));let trunk=mesh(new THREE.BoxGeometry(4.2,.12,2),mat(0x7a1f1f),0,2.05,2.9);g.add(trunk);g.position.set(10,0,12);scene.add(g);return g}
+const vehicle=car();
+
+// clouds and rain
+const clouds=[];for(let i=0;i<18;i++){let g=new THREE.Group();for(let j=0;j<4;j++){let c=mesh(new THREE.SphereGeometry(5+Math.random()*4,10,8),mat(0xffffff,.9),j*5,Math.random()*2,0);c.castShadow=false;g.add(c)}g.position.set((Math.random()-.5)*300,60+Math.random()*20,(Math.random()-.5)*300);scene.add(g);clouds.push(g)}
+
+let rain;const rainGeo=new THREE.BufferGeometry();let rainPts=[];for(let i=0;i<900;i++)rainPts.push((Math.random()-.5)*100,Math.random()*50,(Math.random()-.5)*100);rainGeo.setAttribute('position',new THREE.Float32BufferAttribute(rainPts,3));rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbad8ef,size:.12,transparent:true,opacity:.7}));rain.visible=false;scene.add(rain);
+
+let keys={},velocity=new THREE.Vector3(),walkPhase=0,driving=false,night=false,weather=0;
+addEventListener('keydown',e=>keys[e.key.toLower]=true);addEventListener('keyup',e=>keys[e.key.toLower]=false);
+let joy={x:0,y:0};const stick=document.getElementById('stick'),joyEl=document.getElementById('joystick');joyEl.addEventListener('pointerdown',e=>{joyEl.setPointerCapture(e.pointerId);moveJoy(e)});joyEl.addEventListener('pointermove',e=>{if(e.buttons)moveJoy(e)});joyEl.addEventListener('pointerup',()=>{joy.x=joy.y=0;stick.style.transform='translate(0,0)'});function moveJoy(e){let r=joyEl.getBoundingRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.min(38,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);joy.x=Math.cos(a)*l/38;joy.y=Math.sin(a)*l/38;stick.style.transform=`translate(${joy.x*31}px,${joy.y*31}px)`}
+const carBtn=document.getElementById('carBtn');carBtn.onclick=()=>{driving=!driving;if(driving){vehicle.position.copy(player.position);vehicle.position.y=0;player.visible=false}else{player.position.copy(vehicle.position);player.visible=true}}
+document.getElementById('cleanBtn').onclick=()=>{document.getElementById('cleanBtn').style.background='rgba(74,222,128,.65)';setTimeout(()=>document.getElementById('cleanBtn').style.background='rgba(10,20,28,.55)',300)};
+
+let elapsed=0,day=6.5;
+function animate(t){requestAnimationFrame(animate);let dt=Math.min(.03,(t-(animate.last||t))/1000);animate.last=t;elapsed+=dt;day=(day+dt*.012)%24;let ang=(day-6)/24*Math.PI*2;sun.position.set(Math.cos(ang)*-100,Math.max(8,Math.sin(ang)*100),40);night=day<5.5||day>18.5;scene.background.set(night?0x07142d:0x88bfe0);scene.fog.color.set(night?0x17283a:0xa9c9cf);hemi.intensity=night?.18:2;sun.intensity=night?.12:3.2;renderer.toneMappingExposure=night?.55:.95;document.getElementById('clock').textContent=String(Math.floor(day)).padStart(2,'0')+':'+String(Math.floor(day%1*60)).padStart(2,'0')
+// weather cycle
+weather=Math.floor(elapsed/35)%3;rain.visible=weather===2;document.getElementById('weather').textContent=weather===0?'☀️ Céu limpo':weather===1?'☁️ Nublado':'🌧️ Chuva';scene.fog.near=weather===2?35:80;scene.fog.far=weather===2?150:260;if(weather===2){let p=rain.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,p.getY(i)-dt*18);if(p.getY(i)<0)p.setY(i,50)}p.needsUpdate=true}
+clouds.forEach(c=>{c.position.x+=dt*(weather===2?4:1);if(c.position.x>220)c.position.x=-220});
+let controlled=driving?vehicle:player;let forward=(keys.w||keys.arrowup?1:0)+(keys.s||keys.arrowdown?-1:0)-joy.y;let side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x;let moving=Math.abs(forward)+Math.abs(side)>.1;if(moving){let a=controlled.rotation.y;let dx=(side*Math.cos(a)+forward*Math.sin(a))*dt*(driving?14:7);let dz=(forward*Math.cos(a)-side*Math.sin(a))*dt*(driving?14:7);controlled.position.x+=dx;controlled.position.z+=dz;controlled.position.x=THREE.MathUtils.clamp(controlled.position.x,-190,190);controlled.position.z=THREE.MathUtils.clamp(controlled.position.z,-190,190);if(Math.abs(side)>.1&&!driving)controlled.rotation.y-=side*dt*2;if(driving)controlled.rotation.y+=side*dt*1.8;if(!driving){walkPhase+=dt*10;player.children.forEach((ch,i)=>{if(i>=7&&i<=10)ch.rotation.z=Math.sin(walkPhase)*.25})}}camera.position.lerp(new THREE.Vector3(controlled.position.x-Math.sin(controlled.rotation.y)*12,controlled.position.y+9,controlled.position.z-Math.cos(controlled.rotation.y)*12),.08);camera.lookAt(controlled.position.x,controlled.position.y+2.2,controlled.position.z);
+renderer.render(scene,camera)}animate(0);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none'};
+let load=100;let li=setInterval(()=>{load-=5;document.getElementById('meter').style.transform=`scaleX(${load/100})`;if(load<=0){clearInterval(li);document.getElementById('loading').textContent='Toque em JOGAR'}},100);
+</script>
+</body>
+</html>
