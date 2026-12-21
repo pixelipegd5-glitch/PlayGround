@@ -20,8 +20,42 @@ road(0,0,17,350);road(0,0,350,17);road(70,0,16,350);road(-70,0,16,350);road(0,70
 for(let v=-165;v<165;v+=11){for(const x of [0,70,-70])scene.add(box(new THREE.BoxGeometry(.13,.025,4),mat(0xe4d89c),x,.075,v));for(const z of [0,70,-70])scene.add(box(new THREE.BoxGeometry(4,.025,.13),mat(0xe4d89c),v,.075,z))}
 const houses=new Map();function makeHouse(x,z,color=0xd4c19e,roof=0x9c4635){const g=new THREE.Group(),w=13,d=11,h=7;const wallMat=mat(color),wallT=.35;g.add(box(new THREE.BoxGeometry(w-.5,.2,d-.5),mat(0x9b8064),0,.05,0));g.add(box(new THREE.BoxGeometry(wallT,h,d),wallMat,-w/2+wallT/2,h/2,0));g.add(box(new THREE.BoxGeometry(wallT,h,d),wallMat,w/2-wallT/2,h/2,0));g.add(box(new THREE.BoxGeometry(w,h,d*.04),wallMat,0,h/2,-d/2+wallT/2));g.add(box(new THREE.BoxGeometry(3.1,h,d*.04),wallMat,-4.95,h/2,d/2-wallT/2));g.add(box(new THREE.BoxGeometry(7.1,h,d*.04),wallMat,2.95,h/2,d/2-wallT/2));const gable=new THREE.Shape();gable.moveTo(-w/2,0);gable.lineTo(w/2,0);gable.lineTo(0,2.7);gable.closePath();const frontGable=new THREE.Mesh(new THREE.ShapeGeometry(gable),wallMat);frontGable.position.set(0,h,d/2-.16);frontGable.castShadow=true;g.add(frontGable);const backGable=new THREE.Mesh(new THREE.ShapeGeometry(gable),wallMat);backGable.position.set(0,h,-d/2+.16);backGable.rotation.y=Math.PI;backGable.castShadow=true;g.add(backGable);const roofGroup=new THREE.Group();g.add(roofGroup);const roofMat=mat(roof);for(const s of [-1,1]){const plane=box(new THREE.BoxGeometry(w+.5,.25,d/2+.4),roofMat,0,h+1.3,s*d/4);plane.rotation.x=s*.47;roofGroup.add(plane);for(let tx=-6;tx<=6;tx+=.7)for(let tz=0;tz<5;tz+=.75){const tile=box(new THREE.CylinderGeometry(.13,.13,.08,7),mat(roof===0x9c4635?0xb85b3f:0x805847),tx,h+1.45+(.18*(4-tz)),s*(.6+tz));tile.rotation.z=Math.PI/2;roofGroup.add(tile)}}const ridge=box(new THREE.CylinderGeometry(.22,.22,w+.8,7),mat(0x693c30),0,h+2.55,0);ridge.rotation.z=Math.PI/2;roofGroup.add(ridge);g.add(box(new THREE.BoxGeometry(2.2,3.2,.18),mat(0x563925),-2,1.6,d/2+.08));for(const wx of [-4,4]){g.add(box(new THREE.BoxGeometry(2.1,1.8,.12),new THREE.MeshStandardMaterial({color:0x96c9d4,roughness:.14,metalness:.25}),wx,4.2,d/2+.09));g.add(box(new THREE.BoxGeometry(.12,1.9,.15),mat(0xffffff),wx,4.2,d/2+.17));g.add(box(new THREE.BoxGeometry(2.2,.12,.15),mat(0xffffff),wx,4.2,d/2+.17))}g.position.set(x,0,z);g.userData.roof=roofGroup;scene.add(g);houses.set(`${x},${z}`,g);return g}
 const locations=[[35,30],[-35,30],[35,-30],[-35,-30],[105,30],[-105,30],[105,-30],[-105,-30],[30,105],[-30,105],[30,-105],[-30,-105],[105,105],[-105,-105]];locations.forEach((p,i)=>makeHouse(...p,[0xd8c6a6,0xb5c8b3,0xd4a991][i%3],[0x9c4635,0x714b3e][i%2]));const homeHouse=houses.get('35,30');
-// Casa inicial do jogador: mobília e cômodos visíveis, sem bloquear a entrada.
-const homePos=new THREE.Vector3(35,0,30);const homeDoor=new THREE.Vector3(33,0,35.5);let insideHouse=[35,30];function furniture(x,y,z,w,h,d,color){const o=box(new THREE.BoxGeometry(w,h,d),mat(color),x,y,z);scene.add(o);return o}furniture(35,1,29,6,.22,4,0xb48c62);furniture(34,1,28,2.7,1.25,1.1,0x467c69);furniture(37,1,28,1.6,1.3,1,0x557c9c);furniture(35,1.65,27,1.8,.15,.9,0x784c35);furniture(32,1,32,1.8,.15,1,0x886141);furniture(33,1.5,32,.12,1,.12,0x886141);furniture(36,1,33,1.8,.18,2,0xcac8ba);furniture(37,2,32,1.2,.5,.18,0x242e34);furniture(35,1,34,2,.25,1.3,0x785b4d);
+// Casa inicial ampliada: interior amplo, sofá, móveis, varanda, TV e segundo andar.
+const homePos=new THREE.Vector3(35,0,30);const homeDoor=new THREE.Vector3(33,0,35.5);let insideHouse=[35,30];
+function furniture(x,y,z,w,h,d,color){const o=box(new THREE.BoxGeometry(w,h,d),mat(color),x,y,z);scene.add(o);return o}
+// Piso e divisão de cômodos da residência 2× maior
+furniture(35,2.0,30,12.2,.18,11.2,0xc6ad86);
+// piso do segundo andar
+furniture(35,7.12,30,12.2,.18,11.2,0xbaa179);
+// varanda coberta
+furniture(33,0.12,38.7,9.5,.22,5.2,0xa98d67);
+for(const x of [29,37])furniture(x,1.55,41.1,.18,3.1,.18,0x5e4635);
+furniture(33,3.05,41.1,8.2,.18,.18,0x5e4635);
+// móveis com colisão individual
+furniture(35,1.05,29,6,.22,4,0xb48c62); // sofá, base
+for(const x of [32.4,37.6])furniture(x,1.65,29,1.7,1.3,2.8,0x467c69);
+furniture(35,2.18,27.55,6,.22,1.15,0x4f8875); // encosto do sofá
+furniture(35,1.65,26.85,2.1,.16,.95,0x784c35); // mesa de centro
+furniture(31.8,1.05,32.3,2.1,.22,1.25,0x886141); // mesa lateral
+furniture(36.8,1.05,33.2,2.5,.24,1.2,0xcac8ba); // aparador
+// TV sobre móvel, com tela que liga/desliga
+const tvScreen=new THREE.MeshBasicMaterial({color:0x17202a});
+const tv=furniture(37.2,2.55,31.6,2.8,1.45,.18,0x1d252b);tv.material=tvScreen;
+const tvStand=furniture(37.2,1.05,31.7,3.2,.22,1.1,0x24343a);
+let tvOn=false;
+// escada para o segundo andar
+for(let i=0;i<8;i++)furniture(40-i*.55,2.15+i*.58,23.5,1.0,.18,2.5,0x8d704f);
+// mobília do andar superior
+furniture(32,7.7,26.5,4.2,.35,2.4,0x9f7d59);
+furniture(38.8,7.75,31.5,2.2,2.8,1.8,0x6a4b38);
+// porta frontal real, pivô à esquerda e abertura com o braço
+let homeDoorPivot=null,homeDoorOpen=false;
+if(homeHouse){
+ homeDoorPivot=new THREE.Group();homeDoorPivot.position.set(-2,1.7,5.55);homeHouse.add(homeDoorPivot);
+ const door=box(new THREE.BoxGeometry(2.2,3.4,.18),mat(0x563925),1.1,0,0);homeDoorPivot.add(door);
+ const handle=box(new THREE.SphereGeometry(.12,8,6),mat(0xd1af62),1.85,.05,.14);homeDoorPivot.add(handle);
+}
+
 function pine(x,z,s=1){const trunk=box(new THREE.CylinderGeometry(.28*s,.45*s,3*s,7),mat(0x69462d),x,1.5*s,z);scene.add(trunk);for(let i=0;i<3;i++){const c=box(new THREE.ConeGeometry((2.3-i*.35)*s,4*s,7),mat(i%2?0x23633f:0x307747),x,(3.2+i*1.7)*s,z);scene.add(c)}}for(let i=0;i<150;i++){const x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;if(Math.abs(x)<25||Math.abs(z)<25||Math.abs(x-70)<17||Math.abs(x+70)<17||Math.abs(z-70)<17||Math.abs(z+70)<17)continue;pine(x,z,.65+Math.random()*.7)}
 for(let x=-130;x<=130;x+=32)for(const z of [-23,23]){const p=box(new THREE.CylinderGeometry(.1,.16,6,8),mat(0x44484a),x,3,z);scene.add(p);const l=box(new THREE.SphereGeometry(.38,8,7),new THREE.MeshStandardMaterial({color:0xffe6a2,emissive:0xffc95b,emissiveIntensity:.3}),x+1,5.9,z);scene.add(l)}
 for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r=195+Math.random()*25,h=30+Math.random()*32;const m=box(new THREE.ConeGeometry(22+Math.random()*12,h,7),mat(i%3?0x687453:0x68645d),Math.cos(a)*r,h/2-2,Math.sin(a)*r);scene.add(m)}
@@ -46,7 +80,11 @@ for(const [x,z] of locations)colliders.push({kind:'house',x,z,w:14.8,d:12.8});
 for(let i=0;i<150;i++){const x=(Math.random()-.5)*420,z=(Math.random()-.5)*420;if(Math.abs(x)<25||Math.abs(z)<25||Math.abs(x-70)<17||Math.abs(x+70)<17||Math.abs(z-70)<17||Math.abs(z+70)<17)continue;addCircleCollider(x,z,1.15)}
 for(let x=-130;x<=130;x+=32)for(const z of [-23,23])addCircleCollider(x,z,.55);
 // Colisão real da mobília da casa inicial
-addBoxCollider(35,29,6,4,.25);addBoxCollider(34,28,2.7,1.1,.25);addBoxCollider(37,28,1.6,1,.25);addBoxCollider(35,27,1.8,.9,.25);addBoxCollider(32,32,1.8,1,.25);addBoxCollider(36,33,1.8,2,.25);addBoxCollider(35,34,2,1.3,.25);
+addBoxCollider(35,29,6,4,.25);addBoxCollider(32.4,29,1.7,2.8,.25);addBoxCollider(37.6,29,1.7,2.8,.25);
+addBoxCollider(35,27.55,6,1.15,.25);addBoxCollider(35,26.85,2.1,.95,.25);
+addBoxCollider(31.8,32.3,2.1,1.25,.25);addBoxCollider(36.8,33.2,2.5,1.2,.25);
+addBoxCollider(37.2,31.6,2.8,.18,.25);addBoxCollider(37.2,31.7,3.2,1.1,.25);
+addBoxCollider(33,38.7,9.5,5.2,.25);
 function blockedCircle(p,r=.65,escapeFrom=null){
  if(Math.abs(p.x)>205||Math.abs(p.z)>205)return true;
  // Quando está dentro de uma casa, só permite atravessar pela abertura da porta frontal.
@@ -91,8 +129,11 @@ const head=part(new THREE.SphereGeometry(.48,16,12),skin,0,4.05,0);
 part(new THREE.SphereGeometry(.52,16,10),mat(0x352319),0,4.36,-.03);
 part(new THREE.SphereGeometry(.49,12,8),skin,0,4.07,.12);
 const hair=player.children[player.children.length-1];hair.scale.set(1,1.04,.52);hair.position.z=.18;
-const leftEye=part(new THREE.SphereGeometry(.065,8,7),mat(0x172b32),-.17,4.08,.43);
-const rightEye=part(new THREE.SphereGeometry(.065,8,7),mat(0x172b32),.17,4.08,.43);
+const leftEye=part(new THREE.SphereGeometry(.065,8,7),mat(0xf3eee2),-.17,4.08,.43);
+const rightEye=part(new THREE.SphereGeometry(.065,8,7),mat(0xf3eee2),.17,4.08,.43);
+// pupilas pequenas ficam no centro dos olhos brancos e acompanham o giro da cabeça
+const leftPupil=part(new THREE.SphereGeometry(.028,8,7),mat(0x172b32),-.17,4.08,.49);
+const rightPupil=part(new THREE.SphereGeometry(.028,8,7),mat(0x172b32),.17,4.08,.49);
 const mouth=part(new THREE.BoxGeometry(.22,.035,.025),mat(0x8f4d50),0,3.82,.46);
 const arms=[],legs=[];
 for(const s of [-1,1]){
@@ -173,7 +214,25 @@ let drag=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown
 // INTERAÇÃO, EQUIPAMENTO E LIMPEZA
 const playerTool=new THREE.Group();playerTool.visible=false;playerTool.position.set(.48,-.5,.18);playerTool.rotation.z=-.12;playerTool.add(box(new THREE.CylinderGeometry(.08,.08,1.9,7),mat(0x735133),0,.95,0));arms[1].add(playerTool);
 function nearestDirt(){let nearest=null,best=99;for(const d of dirty){if(d.done)continue;const dist=d.group.position.distanceTo(driving?car.position:player.position);if(dist<best){nearest=d;best=dist}}return {d:nearest,dist:best}}
-function interact(){if(phoneOpen||paused)return;if(driving){driving=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(3,0,0));speed=0;$('#gasBtn').classList.add('hidden');$('#brakeBtn').classList.add('hidden');$('#joystick').classList.remove('hidden');toast('Saiu do veículo');return}const distCar=player.position.distanceTo(car.position);if(distCar<5){driving=true;player.visible=false;$('#joystick').classList.add('hidden');$('#gasBtn').classList.remove('hidden');$('#brakeBtn').classList.remove('hidden');toast('Direção ativada');return}
+function interact(){if(phoneOpen||paused)return;
+ // Porta da casa do jogador: animação do braço, abertura e saída/entrada controlada
+ const doorPosition=new THREE.Vector3(33,0,35.5);
+ if(!driving&&player.position.distanceTo(doorPosition)<2.1){
+  homeDoorOpen=!homeDoorOpen;
+  arms[1].rotation.x=-1.45;
+  if(homeDoorPivot)homeDoorPivot.rotation.y=homeDoorOpen?-1.45:0;
+  setTimeout(()=>{arms[1].rotation.x=sitting?-0.3:0},550);
+  toast(homeDoorOpen?'Porta aberta':'Porta fechada');
+  return;
+ }
+ // TV: só aparece o botão perto do sofá; ao ligar, coloca o jogador sentado
+ if(!driving&&player.position.distanceTo(new THREE.Vector3(37.2,0,31.6))<3.2){
+  tvOn=!tvOn;tvScreen.color.setHex(tvOn?0x55b9dc:0x17202a);tvScreen.emissive?.setHex(tvOn?0x18384a:0x000000);
+  if(tvOn){sitting=true;player.position.set(35,0,29.0);player.rotation.y=Math.PI;legs.forEach(l=>{l.position.y=1.12;l.rotation.x=-1.08});arms.forEach(a=>{a.position.y=2.85;a.rotation.x=-.3});toast('TV ligada — sente-se e relaxe')}
+  else{standUp();toast('TV desligada')}
+  return;
+ }
+ if(driving){driving=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(3,0,0));speed=0;$('#gasBtn').classList.add('hidden');$('#brakeBtn').classList.add('hidden');$('#joystick').classList.remove('hidden');toast('Saiu do veículo');return}const distCar=player.position.distanceTo(car.position);if(distCar<5){driving=true;player.visible=false;$('#joystick').classList.add('hidden');$('#gasBtn').classList.remove('hidden');$('#brakeBtn').classList.remove('hidden');toast('Direção ativada');return}
  if(jobState==='equipment'){const nearCar=player.position.distanceTo(car.position)<7,nearClient=activeNpc&&player.position.distanceTo(activeNpc.group.position)<5;if(nearCar||nearClient){equipmentOut=!equipmentOut;trunk.visible=!equipmentOut&&nearCar;playerTool.visible=equipmentOut;if(equipmentOut){saved.equipped=true;if(shirt&&shirt.color)shirt.color.setHex(0x26a88a);arms[1].rotation.x=-1.15}else if(nearCar){trunk.visible=true;arms[1].rotation.x=0}persist();toast(equipmentOut?(nearCar?'Equipamento retirado':'Equipamento recebido do cliente'):'Equipamento guardado');if(equipmentOut){jobState='clean';spawnDirt(activeJob);$('#missionTitle').textContent='LIMPEZA EM CURSO';$('#missionText').textContent='Limpe todas as áreas sujas';$('#missionMeta').textContent='0/'+activeJob.tasks+' concluídas'}}else toast('Aproxime-se do carro ou do cliente');return}
  if(jobState==='clean'&&!equipmentOut){toast('Retire o equipamento do porta-malas');return}if(jobState==='clean'){if(cleaning)return;const n=nearestDirt();if(n.d&&!n.d.done&&n.dist<4){cleaning=true;arms[1].rotation.x=-1.15;n.d.done=true;taskDone++;n.d.group.scale.set(.35,.35,.35);setTimeout(()=>{scene.remove(n.d.group);cleaning=false;arms[1].rotation.x=-.2},240);$('#missionMeta').textContent=taskDone+'/'+activeJob.tasks+' concluídas';$('#cleanProgress').style.width=(taskDone/activeJob.tasks*100)+'%';toast(n.d.userData?.label||'Área limpa');if(taskDone>=activeJob.tasks){jobState='done';if(activeNpc)activeNpc.state='thanks';clearRoute();money+=activeJob.pay;saved.completed++;persist();toast('Serviço concluído • +R$ '+activeJob.pay);$('#missionTitle').textContent='PAGAMENTO RECEBIDO';$('#missionText').textContent='Volte ao celular para novos serviços';$('#missionMeta').textContent='R$ '+activeJob.pay+' adicionados';activeJob=null;$('#cleanProgress').style.width='100%';setTimeout(()=>{$('#cleanProgress').style.width='0'},2500)}}else toast('Aproxime-se da sujeira')}}
 $('#interactBtn').onclick=interact;
